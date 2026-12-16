@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Members · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Members</h1>
+  <a class="btn" href="{{ url_for('members.create') }}">+ Register member</a>
+</div>
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name or email">
+  <button class="btn secondary">Search</button>
+  {% if q %}<a href="{{ url_for('members.index') }}">Clear</a>{% endif %}
+</form>
+{% if members %}
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td><a href="{{ url_for('members.detail', member_id=m.id) }}">{{ m.full_name }}</a></td>
+      <td>{{ m.email }}</td>
+      <td>{{ m.phone or '—' }}</td>
+      <td>{{ m.joined_at.strftime('%b %d, %Y') if m.joined_at }}</td>
+      <td class="row-actions">
+        <a href="{{ url_for('members.edit', member_id=m.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('members.delete', member_id=m.id) }}" onsubmit="return confirm('Delete this member?')">
+          <button class="link danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No members found.</p>
+{% endif %}
+{% endblock %}

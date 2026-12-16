@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <div class="stat"><span class="num">{{ stats.total_books }}</span><span class="label">Titles</span></div>
+  <div class="stat"><span class="num">{{ stats.total_copies }}</span><span class="label">Copies</span></div>
+  <div class="stat"><span class="num">{{ stats.copies_on_loan }}</span><span class="label">On loan</span></div>
+  <div class="stat"><span class="num">{{ stats.total_members }}</span><span class="label">Members</span></div>
+  <div class="stat {{ 'warn' if stats.overdue_loans }}"><span class="num">{{ stats.overdue_loans|length }}</span><span class="label">Overdue</span></div>
+</div>
+
+<div class="actions">
+  <a class="btn" href="{{ url_for('loans.create') }}">Borrow a book</a>
+  <a class="btn secondary" href="{{ url_for('books.create') }}">Add a book</a>
+  <a class="btn secondary" href="{{ url_for('members.create') }}">Register a member</a>
+</div>
+
+<h2>Overdue loans</h2>
+{% if stats.overdue_loans %}
+<table>
+  <thead><tr><th>Book</th><th>Member</th><th>Due</th><th>Days late</th><th></th></tr></thead>
+  <tbody>
+  {% for loan in stats.overdue_loans %}
+    <tr>
+      <td>{{ loan.book_title }}</td>
+      <td><a href="{{ url_for('members.detail', member_id=loan.member_id) }}">{{ loan.member_name }}</a></td>
+      <td>{{ loan.due_on.strftime('%b %d, %Y') }}</td>
+      <td class="late">{{ (today - loan.due_on).days }}</td>
+      <td>
+        <form method="post" action="{{ url_for('loans.return_book', loan_id=loan.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('main.dashboard') }}">
+          <button class="btn small">Return</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No overdue loans. 🎉</p>
+{% endif %}
+{% endblock %}

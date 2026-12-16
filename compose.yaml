@@ -1,0 +1,54 @@
+# Two services: the Flask web app and a PostgreSQL database.
+#   Browser --(host port 8000)--> web container :5000 --(network "library-net")--> db container :5432
+# Settings and passwords come from the .env file (copy .env.example to .env).
+
+name: library
+
+services:
+  web:
+    build: .
+    image: library-web:1.0
+    container_name: library-web
+    ports:
+      - "${WEB_PORT:-8000}:5000"          # host:container
+    environment:
+      DB_HOST: db                          # the service name works as a hostname on the network
+      DB_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      LOAN_DAYS: ${LOAN_DAYS:-14}
+      MAX_LOANS_PER_MEMBER: ${MAX_LOANS_PER_MEMBER:-3}
+    depends_on:
+      db:
+        condition: service_healthy         # wait until PostgreSQL accepts connections
+    networks:
+      - library-net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: library-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data            # named volume: data survives container removal
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # bind mount: schema + sample data on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - library-net
+    restart: unless-stopped
+    # No "ports:" here on purpose: the database is only reachable from inside library-net.
+
+volumes:
+  pgdata:
+
+networks:
+  library-net:

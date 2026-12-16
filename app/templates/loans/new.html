@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Borrow a book · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>Borrow a book</h1>
+<form method="post" class="card form">
+  <label>Book
+    <select name="book_id" required>
+      <option value="">Choose a book…</option>
+      {% for b in books %}
+        <option value="{{ b.id }}" {{ 'selected' if b.id == selected_book }}>{{ b.title }} · {{ b.author }} ({{ b.copies_available }} left)</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Member
+    <select name="member_id" required>
+      <option value="">Choose a member…</option>
+      {% for m in members %}
+        <option value="{{ m.id }}" {{ 'selected' if m.id == selected_member }}>{{ m.full_name }} ({{ m.email }})</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p class="muted">The book is due back in {{ loan_days }} days.</p>
+  <div class="actions">
+    <button class="btn">Borrow</button>
+    <a class="btn secondary" href="{{ url_for('loans.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

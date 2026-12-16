@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Books · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Books</h1>
+  <a class="btn" href="{{ url_for('books.create') }}">+ Add book</a>
+</div>
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search title, author, ISBN or category">
+  <button class="btn secondary">Search</button>
+  {% if q %}<a href="{{ url_for('books.index') }}">Clear</a>{% endif %}
+</form>
+{% if books %}
+<table>
+  <thead><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Available</th><th></th></tr></thead>
+  <tbody>
+  {% for b in books %}
+    <tr>
+      <td>{{ b.title }}</td>
+      <td>{{ b.author }}</td>
+      <td class="mono">{{ b.isbn }}</td>
+      <td><span class="tag">{{ b.category }}</span></td>
+      <td><span class="{{ 'none' if b.copies_available == 0 }}">{{ b.copies_available }} / {{ b.copies_total }}</span></td>
+      <td class="row-actions">
+        {% if b.copies_available %}<a href="{{ url_for('loans.create', book_id=b.id) }}">Borrow</a>{% endif %}
+        <a href="{{ url_for('books.edit', book_id=b.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('books.delete', book_id=b.id) }}" onsubmit="return confirm('Delete this book?')">
+          <button class="link danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No books found.</p>
+{% endif %}
+{% endblock %}

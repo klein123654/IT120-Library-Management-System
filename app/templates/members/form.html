@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if member else 'Register' }} member · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit member' if member else 'Register a member' }}</h1>
+<form method="post" class="card form">
+  <label>Full name <input name="full_name" required value="{{ form.full_name or (member.full_name if member else '') }}"></label>
+  <label>Email <input name="email" type="email" required value="{{ form.email or (member.email if member else '') }}"></label>
+  <label>Phone <input name="phone" value="{{ form.phone or (member.phone if member else '') }}"></label>
+  <div class="actions">
+    <button class="btn">Save</button>
+    <a class="btn secondary" href="{{ url_for('members.detail', member_id=member.id) if member else url_for('members.index') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

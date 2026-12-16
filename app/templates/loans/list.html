@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Loans · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Loans</h1>
+  <a class="btn" href="{{ url_for('loans.create') }}">+ Borrow a book</a>
+</div>
+<div class="tabs">
+  <a href="{{ url_for('loans.index', show='active') }}" class="{{ 'active' if show == 'active' }}">On loan</a>
+  <a href="{{ url_for('loans.index', show='all') }}" class="{{ 'active' if show != 'active' }}">All history</a>
+</div>
+{% if loans %}
+<table>
+  <thead><tr><th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for loan in loans %}
+    <tr>
+      <td>{{ loan.book_title }}</td>
+      <td><a href="{{ url_for('members.detail', member_id=loan.member_id) }}">{{ loan.member_name }}</a></td>
+      <td>{{ loan.borrowed_on.strftime('%b %d, %Y') }}</td>
+      <td>{{ loan.due_on.strftime('%b %d, %Y') }}</td>
+      <td>
+        {% if not loan.is_active %}<span class="tag">Returned {{ loan.returned_on.strftime('%b %d') }}</span>
+        {% elif loan.is_overdue(today) %}<span class="tag late">Overdue</span>
+        {% else %}<span class="tag ok">On loan</span>{% endif %}
+      </td>
+      <td>
+        {% if loan.is_active %}
+        <form method="post" action="{{ url_for('loans.return_book', loan_id=loan.id) }}">
+          <input type="hidden" name="next" value="{{ request.full_path }}">
+          <button class="btn small">Return</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No loans to show.</p>
+{% endif %}
+{% endblock %}
