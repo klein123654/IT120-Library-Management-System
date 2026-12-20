@@ -6,6 +6,7 @@ A web-based library system for managing **books**, **members**, and **borrowing 
 Docker containers (a Flask web app and a PostgreSQL database) managed with Docker Compose, and it uses the
 **Repository** design pattern.
 
+**Group:** Team Spirit  
 **Group members:** Edquilag, Glein Ardian · Garay, Aldrin Jode · Soreno, Owen Kliezer
 
 ## Features
